@@ -59,7 +59,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {subtotal > 0 && (
           <div className="px-6 py-3 bg-[#F3F1EC] border-b border-black/8 text-xs text-neutral-700">
             {remainingForFreeShipping === 0 ? (
-              <span>You unlocked complimentary Addis Ababa courier delivery.</span>
+              <span>You unlocked complimentary courier delivery (Burayu Dire & Addis Ababa).</span>
             ) : (
               <span>
                 Add <strong className="tabular-nums">{formatEtb(remainingForFreeShipping)}</strong> more for complimentary courier delivery.
@@ -77,7 +77,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="space-y-1">
                 <p className="font-serif text-xl font-semibold text-[#0A0A0A]">Your bag is empty</p>
                 <p className="text-sm text-neutral-500 max-w-xs">
-                  Explore our Bole Atelier dresses, tailored coats, and Ethiopian highland leather pieces.
+                  Explore our Nike & Jordan sneakers, slim-fit jeans, trousers, jackets, shirts, watches, and men’s deodorants.
                 </p>
               </div>
               <button

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { AppRoute } from '../types';
+import { BRAND_LOGO_IMAGE } from '../data/catalog';
 
 interface NavbarProps {
   currentRoute: AppRoute;
   onNavigate: (route: AppRoute) => void;
   cartCount: number;
   onOpenCart: () => void;
+  isAuthenticated?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -14,6 +16,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   cartCount,
   onOpenCart,
+  isAuthenticated = false,
 }) => {
   const [promoVisible, setPromoVisible] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -23,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { label: 'Shop', route: 'shop' },
     { label: 'About', route: 'about' },
     { label: 'Contact', route: 'contact' },
-    { label: 'Account', route: 'account' },
+    { label: isAuthenticated ? 'Account' : 'Register', route: 'account' },
   ];
 
   const handleNav = (route: AppRoute) => {
@@ -37,7 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {promoVisible && (
         <div className="bg-[#0A0A0A] text-[#FAF9F6] h-9 px-4 flex items-center justify-center relative text-xs tracking-wide">
           <p className="truncate pr-6 text-center">
-            Complimentary Addis Ababa courier over 15,000 ETB{' '}
+            Burayu Dire · Beside Commercial Bank of Ethiopia{' '}
             <span className="mx-1.5 text-[#C9A44C]" aria-hidden="true">
               ·
             </span>{' '}
@@ -56,13 +59,19 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       <header className="bg-[#FAF9F6]/90 backdrop-blur-md border-b border-black/8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-element brand wordmark */}
+          {/* Zone 1: Brand logo + wordmark */}
           <button
             type="button"
             onClick={() => handleNav('home')}
-            className="font-serif text-2xl font-semibold tracking-tight text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
+            className="inline-flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-tight text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8860B]"
           >
-            Effa Fashion
+            <img
+              src={BRAND_LOGO_IMAGE}
+              alt="Ifa Fashion logo"
+              referrerPolicy="no-referrer"
+              className="h-9 w-9 object-contain bg-white border border-black/10 p-0.5 shrink-0"
+            />
+            <span>Ifa Fashion</span>
           </button>
 
           {/* Zone 2: 5 concise single-line navigation links */}

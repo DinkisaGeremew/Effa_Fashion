@@ -348,7 +348,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               type="text"
               value={reviewTitle}
               onChange={(e) => setReviewTitle(e.target.value)}
-              placeholder="Headline (e.g. Crisp tailoring & luminous gold border)"
+              placeholder="Headline (e.g. Sharp trouser drape & crisp collar fit)"
               className="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-black/15 text-sm focus:outline-none focus:border-[#B8860B]"
             />
 

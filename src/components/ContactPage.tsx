@@ -7,7 +7,8 @@ import {
   Pin,
   useAdvancedMarkerRef,
 } from '@vis.gl/react-google-maps';
-import { Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { Clock, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
+import { BRAND_LOGO_IMAGE, CONTACT_INFO } from '../data/catalog';
 import { UserProfile } from '../types';
 
 interface ContactPageProps {
@@ -20,7 +21,7 @@ interface ContactPageProps {
   }) => Promise<void>;
 }
 
-const ATELIER_COORDS = { lat: 8.9983, lng: 38.7867 };
+const ATELIER_COORDS = CONTACT_INFO.coords;
 
 function AtelierMarker() {
   const [markerRef, marker] = useAdvancedMarkerRef();
@@ -32,7 +33,7 @@ function AtelierMarker() {
         ref={markerRef}
         position={ATELIER_COORDS}
         onClick={() => setInfoOpen(true)}
-        title="Effa Fashion Bole Flagship Atelier"
+        title="Ifa Fashion — Burayu Dire, Beside Commercial Bank of Ethiopia"
       >
         <Pin
           background="#0A0A0A"
@@ -44,16 +45,20 @@ function AtelierMarker() {
       {infoOpen && marker && (
         <InfoWindow
           anchor={marker}
-          maxWidth={240}
+          maxWidth={290}
           onCloseClick={() => setInfoOpen(false)}
         >
-          <div className="p-1 text-[#0A0A0A] space-y-1">
-            <p className="font-serif text-base font-semibold">Effa Fashion Atelier</p>
-            <p className="text-xs text-neutral-600">
-              Cameroon Street, Bole Medhanialem, Addis Ababa
+          <div className="p-1.5 text-[#0A0A0A] space-y-1.5">
+            <p className="font-serif text-base font-semibold">Ifa Fashion Showroom</p>
+            <p className="text-xs text-neutral-800 font-medium leading-snug">
+              {CONTACT_INFO.street}
             </p>
-            <p className="text-xs text-[#B8860B] font-medium">
-              Mon – Sat · 9:30 AM – 7:30 PM EAT
+            <p className="text-[11px] text-neutral-500">{CONTACT_INFO.streetLocal}</p>
+            <p className="text-xs font-mono text-[#0A0A0A] pt-0.5">
+              Tel: {CONTACT_INFO.phoneDisplay} · {CONTACT_INFO.telegramUsername}
+            </p>
+            <p className="text-[11px] text-[#B8860B] font-medium">
+              Open Mon – Sat · 8:30 AM – 8:00 PM
             </p>
           </div>
         </InfoWindow>
@@ -85,7 +90,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({ user, onSubmitInquiry 
         subject: subject.trim(),
         message: message.trim(),
       });
-      setStatusMsg('Your inquiry has been received by our Bole Atelier concierge.');
+      setStatusMsg(
+        'Thank you! Your message has been sent to Ifa Fashion (Burayu Dire, beside CBE). Our team will reply shortly.'
+      );
       setSubject('');
       setMessage('');
     } catch (err) {
@@ -97,16 +104,27 @@ export const ContactPage: React.FC<ContactPageProps> = ({ user, onSubmitInquiry 
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14">
-      <div className="border-b border-black/8 pb-8 space-y-2">
-        <p className="text-xs uppercase tracking-[0.2em] text-[#B8860B] font-semibold">
-          Addis Ababa Flagship & Concierge
-        </p>
-        <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[#0A0A0A]">
-          Contact Us
-        </h1>
-        <p className="text-sm text-neutral-600 max-w-xl">
-          Book a private fitting at our Bole Medhanialem atelier, inquire about bridal or bespoke Habesha Kemis commissions, or reach client support.
-        </p>
+      <div className="border-b border-black/8 pb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="space-y-2">
+          <p className="text-xs uppercase tracking-[0.2em] text-[#B8860B] font-semibold">
+            Burayu Dire Menswear Showroom
+          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[#0A0A0A]">
+            Contact & Exact Address
+          </h1>
+          <p className="text-sm text-neutral-600 max-w-2xl">
+            Visit us at <strong>{CONTACT_INFO.street}</strong> ({CONTACT_INFO.streetLocal}) for Nike & Jordan sneakers, jeans, trousers, jackets, shirts, watches, and deodorants.
+          </p>
+        </div>
+
+        <div className="w-24 h-24 bg-white border border-black/10 p-1.5 shrink-0">
+          <img
+            src={BRAND_LOGO_IMAGE}
+            alt="Ifa Fashion brand logo"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-contain"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -116,7 +134,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ user, onSubmitInquiry 
           className="lg:col-span-6 bg-white border border-black/8 p-7 sm:p-9 space-y-5"
         >
           <h2 className="font-serif text-2xl font-semibold text-[#0A0A0A]">
-            Send a Message to the Atelier
+            Send a Message to the Store
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -157,7 +175,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ user, onSubmitInquiry 
               required
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Private fitting, bespoke Kemis, or order question"
+              placeholder="Nike/Jordan shoe size, jeans, jacket, watch, or delivery inquiry"
               className="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-black/15 text-sm focus:outline-none focus:border-[#B8860B]"
             />
           </div>
@@ -171,7 +189,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ user, onSubmitInquiry 
               required
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Share your sizing, preferred date, or inquiry details..."
+              placeholder="Share your shoe/trouser size, product question, or pickup preference..."
               className="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-black/15 text-sm focus:outline-none focus:border-[#B8860B]"
             />
           </div>
@@ -195,39 +213,61 @@ export const ContactPage: React.FC<ContactPageProps> = ({ user, onSubmitInquiry 
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#B8860B] font-semibold">
                 <MapPin className="w-3.5 h-3.5" />
-                <span>Flagship Address</span>
+                <span>Exact Address</span>
               </div>
-              <p className="text-neutral-800 font-medium">Effa Fashion Bole Atelier</p>
-              <p className="text-neutral-600 text-xs">
-                Cameroon Street, Bole Medhanialem · Addis Ababa, Ethiopia
-              </p>
+              <p className="text-neutral-900 font-medium">{CONTACT_INFO.street}</p>
+              <p className="text-neutral-500 text-xs">{CONTACT_INFO.streetLocal}</p>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#B8860B] font-semibold">
                 <Clock className="w-3.5 h-3.5" />
-                <span>Atelier Hours</span>
+                <span>Store Hours</span>
               </div>
-              <p className="text-neutral-800 font-medium">Mon – Sat: 9:30 AM – 7:30 PM</p>
-              <p className="text-neutral-600 text-xs">Sunday: By Private Appointment</p>
+              <p className="text-neutral-800 font-medium">Mon – Sat: 8:30 AM – 8:00 PM</p>
+              <p className="text-neutral-600 text-xs">Sunday: Open by Appointment</p>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#B8860B] font-semibold">
                 <Phone className="w-3.5 h-3.5" />
-                <span>Telephone</span>
+                <span>Direct Phone</span>
               </div>
-              <p className="text-neutral-800 font-mono text-xs">+251 11 667 8900</p>
+              <a
+                href={CONTACT_INFO.phoneHref}
+                className="text-neutral-900 font-mono text-sm font-semibold hover:text-[#B8860B] transition-colors inline-block"
+              >
+                {CONTACT_INFO.phoneDisplay}
+              </a>
+              <p className="text-neutral-500 text-xs">Call for instant sizing & delivery</p>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#B8860B] font-semibold">
-                <Mail className="w-3.5 h-3.5" />
-                <span>Concierge & Social</span>
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>Telegram Channel & Direct</span>
               </div>
-              <p className="text-neutral-800 text-xs">concierge@effafashion.et</p>
-              <p className="text-neutral-500 text-xs">
-                @effafashion.et · Instagram · Pinterest · TikTok
+              <p className="text-xs">
+                <span className="text-neutral-500">Channel: </span>
+                <a
+                  href={CONTACT_INFO.telegramChannelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0A0A0A] font-medium underline hover:text-[#B8860B]"
+                >
+                  {CONTACT_INFO.telegramChannelHandle}
+                </a>
+              </p>
+              <p className="text-xs">
+                <span className="text-neutral-500">Username: </span>
+                <a
+                  href={CONTACT_INFO.telegramUserUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0A0A0A] font-mono font-semibold underline hover:text-[#B8860B]"
+                >
+                  {CONTACT_INFO.telegramUsername}
+                </a>
               </p>
             </div>
           </div>
@@ -250,10 +290,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ user, onSubmitInquiry 
               <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-2">
                 <MapPin className="w-7 h-7 text-[#B8860B]" />
                 <p className="font-serif text-xl font-semibold text-[#0A0A0A]">
-                  Bole Medhanialem, Addis Ababa
+                  {CONTACT_INFO.street}
                 </p>
                 <p className="text-xs text-neutral-600 max-w-sm">
-                  8.9983° N, 38.7867° E — Map preview activates once Google Maps API key is loaded.
+                  {CONTACT_INFO.streetLocal} · Tel: {CONTACT_INFO.phoneDisplay} · Telegram:{' '}
+                  {CONTACT_INFO.telegramUsername}
                 </p>
               </div>
             )}

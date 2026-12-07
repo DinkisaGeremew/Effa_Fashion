@@ -58,13 +58,13 @@ export const ShopPage: React.FC<ShopPageProps> = ({
       <div className="border-b border-black/8 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2">
           <p className="text-xs uppercase tracking-[0.2em] text-[#B8860B] font-semibold">
-            Effa Fashion Catalog
+            Ifa / Effa Fashion Menswear
           </p>
           <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[#0A0A0A]">
-            The Collection
+            The Men’s Collection
           </h1>
           <p className="text-sm text-neutral-600 max-w-xl">
-            Every garment is individually finished in Addis Ababa with traceable handwoven cotton, highland leather, and solid brass details.
+            Nike & Jordan sneakers, slim-fit jeans, pleated trousers, denim & bomber jackets, crisp shirts, watches, and men’s deodorants.
           </p>
         </div>
 
@@ -82,7 +82,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Kemis, coats, silk, SKU..."
+              placeholder="Search Nike, Jordan, jeans, jacket, watch, deodorant..."
               aria-label="Search products"
               className="w-full pl-10 pr-9 py-2.5 bg-white border border-black/15 text-sm text-[#0A0A0A] placeholder:text-neutral-400 focus:outline-none focus:border-[#B8860B]"
             />

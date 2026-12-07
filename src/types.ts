@@ -117,6 +117,7 @@ export interface UserProfile {
   address?: string;
   role: 'customer' | 'admin';
   provider: 'firebase' | 'jwt';
+  createdAt?: string;
 }
 
 export interface Inquiry {
@@ -129,3 +130,28 @@ export interface Inquiry {
   status: 'new' | 'replied' | 'closed';
   createdAt: string;
 }
+
+export interface AdminNotification {
+  id: string;
+  type: 'new_order' | 'new_customer' | 'new_inquiry' | 'low_stock';
+  title: string;
+  message: string;
+  orderNumber?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  amountEtb?: number;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface UserNotification {
+  id: string;
+  recipientEmail: string;
+  type: 'welcome' | 'order_placed' | 'order_update' | 'promo';
+  title: string;
+  message: string;
+  orderNumber?: string;
+  read: boolean;
+  createdAt: string;
+}
+

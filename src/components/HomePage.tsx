@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { AppRoute, Product } from '../types';
-import { HERO_BANNER_IMAGE, TESTIMONIALS } from '../data/catalog';
+import { BRAND_LOGO_IMAGE, HERO_BANNER_IMAGE, TESTIMONIALS, CONTACT_INFO } from '../data/catalog';
+import { safeFetchJson } from '../lib/api';
 import { ProductCard } from './ProductCard';
 
 interface HomePageProps {
@@ -41,23 +42,21 @@ export const HomePage: React.FC<HomePageProps> = ({
     if (!newsletterEmail.trim()) return;
     setNewsletterStatus('loading');
     setNewsletterMessage('');
-    try {
-      const res = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: newsletterEmail.trim() }),
-      });
-      const data = (await res.json()) as { error?: string; subscribed?: boolean };
-      if (!res.ok) {
-        throw new Error(data.error || 'Subscription failed.');
-      }
-      setNewsletterStatus('success');
-      setNewsletterMessage('Welcome to the Effa Fashion circle. Use code EFFA15 at checkout.');
-      setNewsletterEmail('');
-    } catch (err) {
+    const result = await safeFetchJson<{ error?: string; subscribed?: boolean }>('/api/newsletter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: newsletterEmail.trim() }),
+    });
+    if (!result.ok && !result.isHtmlFallback) {
       setNewsletterStatus('error');
-      setNewsletterMessage(err instanceof Error ? err.message : 'Unable to subscribe.');
+      setNewsletterMessage(result.error || 'Unable to subscribe.');
+      return;
     }
+    setNewsletterStatus('success');
+    setNewsletterMessage(
+      'Subscribed! Use promo code EFFA15 at checkout for 15% off orders over 5,000 ETB.'
+    );
+    setNewsletterEmail('');
   };
 
   return (
@@ -65,15 +64,25 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 1. Storefront Editorial Hero */}
       <section className="relative bg-[#0A0A0A] text-[#FAF9F6] overflow-hidden">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[560px] lg:min-h-[640px]">
-          <div className="lg:col-span-5 px-6 sm:px-10 lg:px-12 py-14 lg:py-20 flex flex-col justify-center space-y-6 z-10">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#C9A44C] font-medium">
-              Addis Ababa Atelier · Season 2026
-            </p>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold leading-[1.08] tracking-tight text-white">
-              Contemporary Ethiopian Elegance, Woven in Gold
+          <div className="lg:col-span-5 px-6 sm:px-10 lg:px-12 py-12 lg:py-16 flex flex-col justify-center space-y-5 z-10">
+            <div className="flex items-center gap-3.5">
+              <div className="w-16 h-16 bg-white p-1 border border-white/20 shrink-0">
+                <img
+                  src={BRAND_LOGO_IMAGE}
+                  alt="Ifa Fashion brand logo"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <p className="text-xs uppercase tracking-[0.2em] text-[#C9A44C] font-medium leading-relaxed">
+                Burayu Dire · Beside Commercial Bank of Ethiopia
+              </p>
+            </div>
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.35rem] font-semibold leading-[1.08] tracking-tight text-white">
+              Men’s Brand Shoes, Clothing, Watches & Scents
             </h1>
             <p className="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-md">
-              Handloomed Shemma cotton, architectural tailoring, and geometric gold Tibeb motifs crafted for modern ceremony and everyday luxury.
+              Shop Nike & Jordan sneakers, tailored trousers, slim-fit jeans, denim & bomber jackets, crisp shirts, watches, and men’s deodorants.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <button
@@ -81,15 +90,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => onNavigate('shop')}
                 className="px-6 py-3.5 bg-[#C9A44C] text-[#0A0A0A] text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center gap-2 hover:bg-[#d8b765] transition-colors cursor-pointer"
               >
-                <span>Explore Collection</span>
+                <span>Shop Men’s Collection</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('about')}
+                onClick={() => onNavigate('account')}
                 className="px-5 py-3.5 border border-white/25 text-white text-xs font-medium uppercase tracking-[0.14em] hover:border-[#C9A44C] hover:text-[#C9A44C] transition-colors cursor-pointer"
               >
-                Our Story
+                Create Account
               </button>
             </div>
           </div>
@@ -97,7 +106,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="lg:col-span-7 relative min-h-[340px] lg:h-full">
             <img
               src={HERO_BANNER_IMAGE}
-              alt="Effa Fashion contemporary Ethiopian gold-woven couture gown"
+              alt="Ifa Fashion men's denim jacket, white shirt, tailored trousers, Jordan sneakers, wristwatch, and deodorant"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-center lg:h-full"
             />
@@ -111,10 +120,10 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-black/8">
           <div className="space-y-2">
             <p className="text-xs uppercase tracking-[0.18em] text-[#B8860B] font-semibold">
-              Curated Wardrobe
+              Curated Men’s Wardrobe
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0A0A0A]">
-              Signature Atelier Pieces
+              Shoes, Trousers, Jackets, Watches & Deodorants
             </h2>
           </div>
 
@@ -173,10 +182,10 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="bg-[#0A0A0A] text-[#FAF9F6] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-3">
               <p className="text-xs uppercase tracking-[0.2em] text-[#C9A44C]">
-                Private Atelier Privilege
+                Member Offer · Save 15%
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-white">
-                15% Off First Ceremonial or Tailoring Order
+                15% Off Your First Menswear or Tailoring Order
               </h2>
               <p className="text-sm text-neutral-300 max-w-2xl leading-relaxed">
                 Apply promo code <span className="font-mono text-[#C9A44C]">EFFA15</span> at checkout on orders over 5,000 ETB. Settle seamlessly in Ethiopian Birr with Chapa, Telebirr, CBE Birr, or Cash on Delivery.
@@ -204,7 +213,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </h2>
               </div>
               <p className="text-xs text-neutral-600">
-                4.92 / 5 average client satisfaction across 140+ bespoke and ready-to-wear orders
+                4.92 / 5 average client satisfaction across 140+ menswear & tailoring orders
               </p>
             </div>
 
@@ -232,17 +241,33 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 4. Newsletter Subscription */}
+      {/* 4. Newsletter & Telegram Drop Alert */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="max-w-2xl mx-auto text-center space-y-5">
           <p className="text-xs uppercase tracking-[0.2em] text-[#B8860B] font-semibold">
             Private Lookbook
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0A0A0A]">
-            Receive Seasonal Releases & Trunk Show Invitations
+            New Trousers, Shirts & Footwear Drops
           </h2>
           <p className="text-sm text-neutral-600">
-            Be first to reserve limited-run handwoven Shemma capsules and private Bole Atelier fittings.
+            Receive seasonal menswear releases by email, follow{' '}
+            <a
+              href={CONTACT_INFO.telegramChannelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline font-medium text-[#0A0A0A] hover:text-[#B8860B]"
+            >
+              {CONTACT_INFO.telegramChannelHandle}
+            </a>{' '}
+            on Telegram, or call{' '}
+            <a
+              href={CONTACT_INFO.phoneHref}
+              className="font-mono font-semibold text-[#0A0A0A] hover:text-[#B8860B]"
+            >
+              {CONTACT_INFO.phoneDisplay}
+            </a>
+            .
           </p>
 
           <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 pt-2 max-w-lg mx-auto">

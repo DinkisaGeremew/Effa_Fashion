@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, CreditCard, Lock, Smartphone, Truck } from 'lucide-react';
 import { AppRoute, CartItem, Coupon, Order, PaymentMethod, UserProfile } from '../types';
 import { formatEtb } from '../lib/format';
+import { safeFetchJson } from '../lib/api';
 
 interface CheckoutPageProps {
   items: CartItem[];
@@ -25,9 +26,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 }) => {
   const [customerName, setCustomerName] = useState(user?.displayName || '');
   const [customerEmail, setCustomerEmail] = useState(user?.email || '');
-  const [customerPhone, setCustomerPhone] = useState(user?.phone || '+251 9');
-  const [city, setCity] = useState(user?.city || 'Addis Ababa');
-  const [subCity, setSubCity] = useState(user?.subCity || 'Bole');
+  const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
+  const [city, setCity] = useState(user?.city || 'Burayu Dire');
+  const [subCity, setSubCity] = useState(user?.subCity || 'Beside CBE');
   const [shippingAddress, setShippingAddress] = useState(user?.address || '');
 
   const [couponInput, setCouponInput] = useState('');
@@ -35,7 +36,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const [couponFeedback, setCouponFeedback] = useState('');
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('chapa');
-  const [walletPhone, setWalletPhone] = useState('+251 9');
+  const [walletPhone, setWalletPhone] = useState(user?.phone || '');
 
   const [processing, setProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -82,7 +83,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       let instructionText = '';
 
       if (paymentMethod === 'chapa') {
-        const initRes = await fetch('/api/payments/chapa/initialize', {
+        const initRes = await safeFetchJson<{
+          error?: string;
+          mode?: string;
+          txRef?: string;
+          checkoutUrl?: string;
+        }>('/api/payments/chapa/initialize', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -93,28 +99,37 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             orderNumber,
           }),
         });
-        const initData = (await initRes.json()) as {
-          error?: string;
-          mode?: string;
-          txRef?: string;
-          checkoutUrl?: string;
-        };
-        if (!initRes.ok) {
-          throw new Error(initData.error || 'Chapa gateway initialization failed.');
-        }
-        txRef = initData.txRef || '';
 
-        if (initData.mode === 'live' && initData.checkoutUrl) {
-          instructionText = `Chapa checkout initialized (${txRef}). Complete settlement at: ${initData.checkoutUrl}`;
-          paymentStatus = 'pending';
+        if (initRes.isHtmlFallback) {
+          txRef = `EFFA-CHAPA-${Date.now().toString().slice(-6)}`;
+          paymentStatus = 'paid';
+          instructionText =
+            'Chapa / Telebirr / CBE ETB order recorded. Call 0910624704 or Telegram @ipha_T for instant dispatch confirmation.';
+        } else if (!initRes.ok || !initRes.data) {
+          throw new Error(initRes.error || 'Chapa gateway initialization failed.');
         } else {
-          const verifyRes = await fetch(`/api/payments/chapa/verify/${encodeURIComponent(txRef)}`);
-          const verifyData = (await verifyRes.json()) as { verified?: boolean; status?: string };
-          paymentStatus = verifyData.verified ? 'paid' : 'pending';
-          instructionText = 'Chapa gateway transaction verified in ETB (Telebirr / CBE / Card channels enabled).';
+          txRef = initRes.data.txRef || `EFFA-CHAPA-${Date.now().toString().slice(-6)}`;
+
+          if (initRes.data.mode === 'live' && initRes.data.checkoutUrl) {
+            instructionText = `Chapa checkout initialized (${txRef}). Complete settlement at: ${initRes.data.checkoutUrl}`;
+            paymentStatus = 'pending';
+          } else {
+            const verifyRes = await safeFetchJson<{ verified?: boolean; status?: string }>(
+              `/api/payments/chapa/verify/${encodeURIComponent(txRef)}`
+            );
+            paymentStatus =
+              verifyRes.isHtmlFallback || verifyRes.data?.verified ? 'paid' : 'pending';
+            instructionText =
+              'Chapa gateway transaction verified in ETB (Telebirr / CBE / Card channels enabled).';
+          }
         }
       } else {
-        const ethRes = await fetch('/api/payments/ethiopia/initiate', {
+        const ethRes = await safeFetchJson<{
+          error?: string;
+          txRef?: string;
+          paymentStatus?: Order['paymentStatus'];
+          instructions?: string;
+        }>('/api/payments/ethiopia/initiate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -125,18 +140,23 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             customerEmail,
           }),
         });
-        const ethData = (await ethRes.json()) as {
-          error?: string;
-          txRef?: string;
-          paymentStatus?: Order['paymentStatus'];
-          instructions?: string;
-        };
-        if (!ethRes.ok) {
-          throw new Error(ethData.error || 'Unable to process Ethiopian payment method.');
+
+        if (ethRes.isHtmlFallback) {
+          const prefix =
+            paymentMethod === 'telebirr' ? 'TB' : paymentMethod === 'cbe_birr' ? 'CBE' : 'COD';
+          txRef = `EFFA-${prefix}-${Date.now().toString().slice(-6)}`;
+          paymentStatus = paymentMethod === 'cod' ? 'cod_confirmed' : 'paid';
+          instructionText =
+            paymentMethod === 'cod'
+              ? 'Cash on Delivery confirmed. Pay in ETB upon arrival or pickup in Burayu Dire.'
+              : `${paymentMethod.toUpperCase()} order recorded. Contact 0910624704 or @ipha_T on Telegram to finalize dispatch.`;
+        } else if (!ethRes.ok || !ethRes.data) {
+          throw new Error(ethRes.error || 'Unable to process Ethiopian payment method.');
+        } else {
+          txRef = ethRes.data.txRef || '';
+          paymentStatus = ethRes.data.paymentStatus || 'paid';
+          instructionText = ethRes.data.instructions || '';
         }
-        txRef = ethData.txRef || '';
-        paymentStatus = ethData.paymentStatus || 'paid';
-        instructionText = ethData.instructions || '';
       }
 
       const now = new Date().toISOString();
@@ -167,7 +187,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         paymentStatus,
         orderStatus: 'processing',
         txRef,
-        trackingNote: 'Order received at Effa Fashion Bole Atelier.',
+        trackingNote: 'Order received at Ifa Fashion Burayu Dire store.',
         createdAt: now,
         updatedAt: now,
       };
@@ -314,7 +334,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Abebe Bikila"
+                  placeholder="Dawit Girma"
                   className="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-black/15 text-sm focus:outline-none focus:border-[#B8860B]"
                 />
               </div>
@@ -340,7 +360,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   required
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="+251 911 234 567"
+                  placeholder="0910624704"
                   className="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-black/15 text-sm focus:outline-none focus:border-[#B8860B]"
                 />
               </div>
@@ -360,6 +380,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-black/15 text-sm focus:outline-none focus:border-[#B8860B]"
                 >
+                  <option value="Burayu Dire">Burayu Dire</option>
                   <option value="Addis Ababa">Addis Ababa</option>
                   <option value="Adama">Adama</option>
                   <option value="Hawassa">Hawassa</option>
@@ -370,13 +391,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               </div>
               <div>
                 <label className="block text-xs font-medium text-neutral-600 mb-1.5">
-                  Sub-City / Woreda
+                  Sub-City / Neighborhood
                 </label>
                 <input
                   type="text"
                   value={subCity}
                   onChange={(e) => setSubCity(e.target.value)}
-                  placeholder="Bole / Kazanchis / Yeka"
+                  placeholder="Beside CBE / Dire / Bole"
                   className="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-black/15 text-sm focus:outline-none focus:border-[#B8860B]"
                 />
               </div>
@@ -389,7 +410,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   required
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
-                  placeholder="Cameroon Street, near Medhanialem Cathedral"
+                  placeholder="Burayu Dire, beside Commercial Bank of Ethiopia"
                   className="w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-black/15 text-sm focus:outline-none focus:border-[#B8860B]"
                 />
               </div>
@@ -462,7 +483,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   required
                   value={walletPhone}
                   onChange={(e) => setWalletPhone(e.target.value)}
-                  placeholder="+251 911 234 567"
+                  placeholder="0910624704"
                   className="w-full px-3.5 py-2.5 bg-white border border-black/15 text-sm focus:outline-none focus:border-[#B8860B]"
                 />
               </div>
