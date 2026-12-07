@@ -1,0 +1,6 @@
+{
+  "name": "Effa Fashion",
+  "description": "Effa Fashion is a modern luxury Ethiopian fashion and contemporary Habesha apparel store featuring handcrafted collections, ETB checkout with Chapa, Telebirr, CBE Birr, and Cash on Delivery, and a full store management dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
